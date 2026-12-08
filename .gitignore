@@ -3,6 +3,7 @@ data/pku_mmd/raw/*
 !data/pku_mmd/raw/README.md
 data/**/*.skeleton
 data/**/*.7z
+data/ntu60/*.pkl
 
 # Model checkpoints / logs
 checkpoints/

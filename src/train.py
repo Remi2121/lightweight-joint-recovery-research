@@ -1,49 +1,46 @@
 """
 Step 1 of the research plan: get a working ST-GCN baseline trained on
-PKU-MMD. Nothing about joint recovery happens here yet -- this just
-proves the data -> model -> prediction pipeline works end to end.
+real NTU RGB+D 60 data. Nothing about joint recovery happens here yet --
+this just proves the data -> model -> prediction pipeline works end to end.
 
 Usage:
-    python -m src.train --raw-dir data/pku_mmd/raw --epochs 30
+    python -m src.train --pkl-path data/ntu60/ntu60_3danno.pkl --split xsub_train --epochs 30
 """
 
 import argparse
 import os
 
 import torch
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from src.datasets.pku_mmd import PKUMMDDataset
+from src.datasets.ntu60 import NTU60Dataset, NUM_CLASSES
 from src.models.st_gcn import STGCN
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--raw-dir", default="data/pku_mmd/raw")
+    parser.add_argument("--pkl-path", default="data/ntu60/ntu60_3danno.pkl")
+    parser.add_argument("--split", default="xsub_train", help="xsub_train / xview_train / xset_train")
     parser.add_argument("--clip-len", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--lr", type=float, default=0.01)
-    parser.add_argument("--val-split", type=float, default=0.15)
     parser.add_argument("--checkpoint", default="checkpoints/st_gcn_baseline.pt")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    full_dataset = PKUMMDDataset(args.raw_dir, clip_len=args.clip_len)
-    num_classes = max(label for _, _, _, label in full_dataset.samples) + 1
-    print(f"Loaded {len(full_dataset)} clips, {num_classes} action classes")
-
-    val_size = int(len(full_dataset) * args.val_split)
-    train_size = len(full_dataset) - val_size
-    train_set, val_set = random_split(full_dataset, [train_size, val_size])
+    val_split = args.split.replace("train", "val")
+    train_set = NTU60Dataset(args.pkl_path, split=args.split, clip_len=args.clip_len)
+    val_set = NTU60Dataset(args.pkl_path, split=val_split, clip_len=args.clip_len)
+    print(f"Loaded {len(train_set)} train clips / {len(val_set)} val clips, {NUM_CLASSES} action classes")
 
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True, num_workers=2)
     val_loader = DataLoader(val_set, batch_size=args.batch_size, shuffle=False, num_workers=2)
 
-    model = STGCN(num_classes=num_classes).to(device)
+    model = STGCN(num_classes=NUM_CLASSES).to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.1)
     criterion = torch.nn.CrossEntropyLoss()
