@@ -33,7 +33,7 @@ def main():
     print(f"Using device: {device}")
 
     val_split = args.split.replace("train", "val")
-    train_set = NTU60Dataset(args.pkl_path, split=args.split, clip_len=args.clip_len)
+    train_set = NTU60Dataset(args.pkl_path, split=args.split, clip_len=args.clip_len, augment=True)
     val_set = NTU60Dataset(args.pkl_path, split=val_split, clip_len=args.clip_len)
     print(f"Loaded {len(train_set)} train clips / {len(val_set)} val clips, {NUM_CLASSES} action classes")
 

@@ -39,9 +39,10 @@ class NTU60Dataset(Dataset):
         label:    int class id (0..59)
     """
 
-    def __init__(self, pkl_path, split="xsub_train", clip_len=30, body_idx=0):
+    def __init__(self, pkl_path, split="xsub_train", clip_len=30, body_idx=0, augment=False):
         self.clip_len = clip_len
         self.body_idx = body_idx
+        self.augment = augment
 
         with open(pkl_path, "rb") as f:
             data = pickle.load(f)
@@ -59,6 +60,34 @@ class NTU60Dataset(Dataset):
     def __len__(self):
         return len(self.samples)
 
+    def _augment(self, segment):
+        """segment: (T, V, C). Randomly rotates, scales and shifts the whole
+        clip -- simulates the live dashboard's real-world cameras (different
+        angle/distance/framing from NTU60's fixed lab Kinect setup), so the
+        model doesn't overfit to one exact camera geometry. Applied once per
+        clip (same transform across all frames), not per frame, since a real
+        camera's position doesn't change mid-clip."""
+        # Rotation around the vertical (Y) axis -- a different horizontal
+        # viewing angle, the most common real-world camera difference.
+        theta = np.random.uniform(-np.pi / 6, np.pi / 6)  # +/- 30 degrees
+        cos_t, sin_t = np.cos(theta), np.sin(theta)
+        rot_y = np.array([
+            [cos_t, 0, sin_t],
+            [0, 1, 0],
+            [-sin_t, 0, cos_t],
+        ], dtype=np.float32)
+        segment = segment @ rot_y.T
+
+        # Scale -- a closer/further camera.
+        scale = np.random.uniform(0.85, 1.15)
+        segment = segment * scale
+
+        # Small translation -- imperfect framing/centering.
+        shift = np.random.uniform(-0.05, 0.05, size=(1, 1, NUM_CHANNELS)).astype(np.float32)
+        segment = segment + shift
+
+        return segment.astype(np.float32)
+
     def _load_clip(self, keypoint):
         # keypoint: (M, T, V, C) -> take the primary actor only
         segment = np.asarray(keypoint[self.body_idx], dtype=np.float32)  # (T, V, C)
@@ -72,6 +101,9 @@ class NTU60Dataset(Dataset):
         else:
             idx = np.linspace(0, T_seg - 1, self.clip_len).astype(int)
             segment = segment[idx]
+
+        if self.augment:
+            segment = self._augment(segment)
 
         # (T, J, C) -> (C, T, J) to match ST-GCN's expected input layout
         return segment.transpose(2, 0, 1)
