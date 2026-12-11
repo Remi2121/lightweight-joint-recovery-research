@@ -9,6 +9,7 @@ Usage:
 
 import argparse
 import os
+import shutil
 
 import torch
 from torch.utils.data import DataLoader
@@ -27,6 +28,10 @@ def main():
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--lr", type=float, default=0.01)
     parser.add_argument("--checkpoint", default="checkpoints/st_gcn_baseline.pt")
+    parser.add_argument("--drive-copy-path", default=None,
+                         help="if set, copy the checkpoint here every time a new best is saved "
+                              "(e.g. a Google Drive path in Colab) -- survives a runtime disconnect "
+                              "that would otherwise wipe the local checkpoint between epochs")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -83,6 +88,9 @@ def main():
             best_val_acc = val_acc
             torch.save(model.state_dict(), args.checkpoint)
             print(f"  -> saved new best checkpoint ({val_acc:.3f}) to {args.checkpoint}")
+            if args.drive_copy_path:
+                shutil.copy(args.checkpoint, args.drive_copy_path)
+                print(f"  -> also copied to {args.drive_copy_path}")
 
     print(f"Done. Best val accuracy: {best_val_acc:.3f}")
 
