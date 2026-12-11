@@ -60,6 +60,25 @@ class NTU60Dataset(Dataset):
     def __len__(self):
         return len(self.samples)
 
+    def _normalize(self, segment):
+        """segment: (T, V, C). Centers each frame at SpineBase (joint 0) and
+        scales by that frame's torso length (SpineBase to SpineShoulder,
+        joint 20). This must match src/pose_extraction.py's _normalize()
+        exactly -- that function is what turns a live dashboard video into
+        this same representation. Before this fix, training fed raw
+        absolute Kinect-camera coordinates (e.g. Z around 3-4, meters from
+        the camera) while the dashboard fed centered/torso-scaled values
+        (order of 1) -- two completely different numeric representations,
+        regardless of how correct the camera angle/orientation was."""
+        out = segment.copy()
+        for t in range(segment.shape[0]):
+            center = segment[t, 0].copy()
+            torso = float(np.linalg.norm(segment[t, 20] - segment[t, 0]))
+            if torso < 1e-6:
+                torso = 1.0
+            out[t] = (segment[t] - center) / torso
+        return out
+
     def _augment(self, segment):
         """segment: (T, V, C). Randomly rotates, scales and shifts the whole
         clip -- simulates the live dashboard's real-world cameras (different
@@ -101,6 +120,8 @@ class NTU60Dataset(Dataset):
         else:
             idx = np.linspace(0, T_seg - 1, self.clip_len).astype(int)
             segment = segment[idx]
+
+        segment = self._normalize(segment)
 
         if self.augment:
             segment = self._augment(segment)
