@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--split", default="xsub_train", help="xsub_train / xview_train / xset_train")
     parser.add_argument("--clip-len", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--lr", type=float, default=0.01)
     parser.add_argument("--checkpoint", default="checkpoints/st_gcn_baseline.pt")
     parser.add_argument("--drive-copy-path", default=None,
@@ -47,7 +47,10 @@ def main():
 
     model = STGCN(num_classes=NUM_CLASSES).to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9)
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.1)
+    # Two drops instead of one, spaced for a longer 80-epoch run (the old
+    # single drop at epoch 10 left the remaining epochs training at a flat,
+    # already-low LR with little room left to keep improving).
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60], gamma=0.1)
     criterion = torch.nn.CrossEntropyLoss()
 
     os.makedirs(os.path.dirname(args.checkpoint), exist_ok=True)
