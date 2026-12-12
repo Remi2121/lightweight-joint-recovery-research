@@ -25,6 +25,9 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from src.occlusion import occlude_bursty
+from src.recovery_selective import recover_selective
+
 NUM_JOINTS = 25
 NUM_CHANNELS = 3
 NUM_CLASSES = 60
@@ -85,10 +88,15 @@ class NTU60Dataset(Dataset):
         angle/distance/framing from NTU60's fixed lab Kinect setup), so the
         model doesn't overfit to one exact camera geometry. Applied once per
         clip (same transform across all frames), not per frame, since a real
-        camera's position doesn't change mid-clip."""
+        camera's position doesn't change mid-clip.
+
+        Ranges widened from the original (+/-30deg, 0.85-1.15x) to (+/-60deg,
+        0.7-1.3x): real uploaded videos showed far more camera-angle/distance
+        variation than the original mild range covered, and the model still
+        failed on them after training with the narrower range."""
         # Rotation around the vertical (Y) axis -- a different horizontal
         # viewing angle, the most common real-world camera difference.
-        theta = np.random.uniform(-np.pi / 6, np.pi / 6)  # +/- 30 degrees
+        theta = np.random.uniform(-np.pi / 3, np.pi / 3)  # +/- 60 degrees
         cos_t, sin_t = np.cos(theta), np.sin(theta)
         rot_y = np.array([
             [cos_t, 0, sin_t],
@@ -98,14 +106,27 @@ class NTU60Dataset(Dataset):
         segment = segment @ rot_y.T
 
         # Scale -- a closer/further camera.
-        scale = np.random.uniform(0.85, 1.15)
+        scale = np.random.uniform(0.7, 1.3)
         segment = segment * scale
 
         # Small translation -- imperfect framing/centering.
-        shift = np.random.uniform(-0.05, 0.05, size=(1, 1, NUM_CHANNELS)).astype(np.float32)
+        shift = np.random.uniform(-0.08, 0.08, size=(1, 1, NUM_CHANNELS)).astype(np.float32)
         segment = segment + shift
 
         return segment.astype(np.float32)
+
+    def _simulate_real_camera_noise(self, clip):
+        """clip: (C, T, V), already augmented. With 50% probability, run it
+        through the SAME occlude-then-recover pipeline the live dashboard
+        uses on real camera footage (occlude_bursty -> recover_selective),
+        so training practices on imperfect, already-recovered skeletons --
+        not just always-clean lab data. The other 50% stays clean, so the
+        model also keeps seeing perfect input (real deployment input quality
+        varies clip to clip, not uniformly bad)."""
+        if np.random.random() < 0.5:
+            occluded, mask = occlude_bursty(clip)
+            clip, _ = recover_selective(occluded, mask)
+        return clip
 
     def _load_clip(self, keypoint):
         # keypoint: (M, T, V, C) -> take the primary actor only
@@ -127,7 +148,12 @@ class NTU60Dataset(Dataset):
             segment = self._augment(segment)
 
         # (T, J, C) -> (C, T, J) to match ST-GCN's expected input layout
-        return segment.transpose(2, 0, 1)
+        clip = segment.transpose(2, 0, 1)
+
+        if self.augment:
+            clip = self._simulate_real_camera_noise(clip)
+
+        return clip
 
     def __getitem__(self, i):
         keypoint, label = self.samples[i]

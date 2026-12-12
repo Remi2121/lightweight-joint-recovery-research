@@ -81,29 +81,26 @@ def analyze():
         except OSError:
             pass  # Windows can briefly hold the file open; not worth failing the request over
 
-    # Multi-window voting: a real uploaded video can run much longer than
-    # NTU60's short training clips, so one window uniformly sampled across
-    # the whole thing dilutes the actual action with incidental motion.
-    # Run every window through the model and average -- at least one
-    # window should land cleanly on the real action.
-    all_probs = []
-    per_window = []  # (probs, recovered, stats) for picking a display window later
+    # Multi-window scan: a real uploaded video can run much longer than
+    # NTU60's short training clips, so most windows will land on "nothing
+    # happening yet" or "action already over" -- averaging them together
+    # (the old approach) blends a few confident windows with many unsure
+    # ones and drags the answer toward noise. Instead, run every window
+    # through the model and trust whichever single window the model was
+    # MOST confident about -- that's the one most likely to have landed
+    # squarely on the real action.
+    per_window = []  # (probs, recovered, stats)
     with torch.no_grad():
         for clip, mask in windows:
             clip_t = torch.from_numpy(clip).float()
             recovered, stats = recover_selective(clip_t, mask)
             logits = _model(recovered.unsqueeze(0).to(_device))
             probs = torch.softmax(logits, dim=1)[0]
-            all_probs.append(probs)
             per_window.append((probs, recovered, stats))
 
-    avg_probs = torch.stack(all_probs).mean(dim=0)
-    pred_idx = int(avg_probs.argmax())
-    confidence = float(avg_probs[pred_idx])
-
-    # For the debug displays (joint table, recovered-count), show whichever
-    # window most strongly backed the winning class.
-    _, best_recovered, best_stats = max(per_window, key=lambda w: float(w[0][pred_idx]))
+    best_probs, best_recovered, best_stats = max(per_window, key=lambda w: float(w[0].max()))
+    pred_idx = int(best_probs.argmax())
+    confidence = float(best_probs[pred_idx])
 
     return jsonify({
         "action": NTU60_ACTIONS[pred_idx],
