@@ -1,16 +1,18 @@
 """
-Step 2 of the research plan: measure how much accuracy is lost when
-joints go missing, and how much a (currently naive) recovery method
-wins back. This produces the first real evidence for the research
-question -- before building the compute-selective version.
+Step 6 of the research plan: measure how much accuracy is lost when
+joints go missing, and how much each recovery method wins back, on
+real NTU60 validation clips. This produces the core result the whole
+research compares against STSc-GCN's published numbers (Step 7).
 
-Compares three conditions on the same held-out clips:
-    1. clean            -- no occlusion (upper bound)
-    2. occluded          -- synthetic occlusion, no recovery (lower bound)
-    3. occluded+recovered -- synthetic occlusion, then temporal-interpolation recovery
+Compares four conditions on the same held-out clips:
+    1. clean                     -- no occlusion (upper bound)
+    2. occluded                  -- synthetic occlusion, no recovery (lower bound)
+    3. occluded+naive-recovery    -- synthetic occlusion, plain temporal interpolation
+    4. occluded+selective-recovery -- synthetic occlusion, this research's
+                                       compute-selective recovery (recovery_selective.py)
 
 Usage:
-    python -m src.evaluate_occlusion --raw-dir data/pku_mmd/raw \
+    python -m src.evaluate_occlusion --pkl-path data/ntu60/ntu60_3danno.pkl \
         --checkpoint checkpoints/st_gcn_baseline.pt
 """
 
@@ -20,10 +22,11 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from src.datasets.pku_mmd import PKUMMDDataset
+from src.datasets.ntu60 import NTU60Dataset, NUM_CLASSES
 from src.models.st_gcn import STGCN
 from src.occlusion import occlude_bursty, missing_rate
 from src.recovery_baseline import recover_temporal_interpolation
+from src.recovery_selective import recover_selective
 
 
 def run_condition(model, loader, device, mode, rng):
@@ -38,8 +41,10 @@ def run_condition(model, loader, device, mode, rng):
                 for i in range(clips.size(0)):
                     occluded, mask = occlude_bursty(clips[i].cpu(), rng=rng)
                     rates.append(missing_rate(mask))
-                    if mode == "occluded+recovered":
+                    if mode == "occluded+naive-recovery":
                         occluded = recover_temporal_interpolation(occluded, mask)
+                    elif mode == "occluded+selective-recovery":
+                        occluded, _ = recover_selective(occluded, mask)
                     occluded_batch.append(occluded)
                 clips = torch.stack(occluded_batch).to(device)
 
@@ -54,7 +59,8 @@ def run_condition(model, loader, device, mode, rng):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--raw-dir", default="data/pku_mmd/raw")
+    parser.add_argument("--pkl-path", default="data/ntu60/ntu60_3danno.pkl")
+    parser.add_argument("--split", default="xsub_val", help="xsub_val / xview_val / xset_val")
     parser.add_argument("--clip-len", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--checkpoint", default="checkpoints/st_gcn_baseline.pt")
@@ -62,20 +68,21 @@ def main():
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Using device: {device}")
     rng = np.random.default_rng(args.seed)
 
-    dataset = PKUMMDDataset(args.raw_dir, clip_len=args.clip_len)
-    num_classes = max(label for _, _, _, label in dataset.samples) + 1
+    dataset = NTU60Dataset(args.pkl_path, split=args.split, clip_len=args.clip_len)
+    print(f"Loaded {len(dataset)} clips from split '{args.split}'")
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False, num_workers=2)
 
-    model = STGCN(num_classes=num_classes).to(device)
+    model = STGCN(num_classes=NUM_CLASSES).to(device)
     model.load_state_dict(torch.load(args.checkpoint, map_location=device))
     model.eval()
 
-    print(f"{'Condition':<22} {'Accuracy':>10} {'Avg. missing rate':>20}")
-    for mode in ["clean", "occluded", "occluded+recovered"]:
+    print(f"{'Condition':<28} {'Accuracy':>10} {'Avg. missing rate':>20}")
+    for mode in ["clean", "occluded", "occluded+naive-recovery", "occluded+selective-recovery"]:
         acc, missing = run_condition(model, loader, device, mode, rng)
-        print(f"{mode:<22} {acc:>10.3f} {missing:>20.1%}")
+        print(f"{mode:<28} {acc:>10.3f} {missing:>20.1%}")
 
 
 if __name__ == "__main__":

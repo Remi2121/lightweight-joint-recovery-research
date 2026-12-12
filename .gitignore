@@ -3,7 +3,9 @@ data/pku_mmd/raw/*
 !data/pku_mmd/raw/README.md
 data/**/*.skeleton
 data/**/*.7z
+data/**/*.zip
 data/ntu60/*.pkl
+data/ntu60/raw_skeletons/
 
 # Model checkpoints / logs
 checkpoints/
@@ -11,6 +13,10 @@ checkpoints/
 *.pth
 runs/
 logs/
+
+# Dashboard-generated skeleton overlay videos (regenerated per upload)
+dashboard/processed/
+dashboard/test_videos/
 
 # Python
 __pycache__/
