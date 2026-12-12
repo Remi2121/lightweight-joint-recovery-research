@@ -32,7 +32,7 @@ CHECKPOINT_PATH = os.path.join(REPO_ROOT, "checkpoints", "st_gcn_baseline.pt")
 # Validation accuracy of whichever checkpoint is currently loaded -- update
 # this constant when a newly retrained checkpoint is dropped in, since the
 # model file itself doesn't carry this number.
-CHECKPOINT_VAL_ACC = 0.677
+CHECKPOINT_VAL_ACC = 0.763
 
 PROCESSED_DIR = os.path.join(DASHBOARD_DIR, "processed")
 os.makedirs(PROCESSED_DIR, exist_ok=True)
