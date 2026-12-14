@@ -1,1 +1,3 @@
-gradio>=4.44,<7
+# The dashboard now runs on the Flask backend (server.py), not the old
+# Gradio UI (app.py, kept only as unused reference). Install from the
+# repo root instead: pip install -r ../requirements.txt
