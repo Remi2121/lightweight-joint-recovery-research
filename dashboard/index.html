@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Human Action Recognition Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='64' height='64'%3E%3Crect width='24' height='24' rx='6' fill='%231B2420'/%3E%3Ccircle cx='12' cy='5' r='2' fill='%23FF6A32'/%3E%3Cline x1='12' y1='7' x2='12' y2='14' stroke='%23FF6A32' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='12' y1='9' x2='7' y2='11.5' stroke='%23FF6A32' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='12' y1='9' x2='17' y2='7' stroke='%23FF6A32' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='12' y1='14' x2='8' y2='20' stroke='%23FF6A32' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='12' y1='14' x2='16' y2='19' stroke='%23FF6A32' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='11.5' r='1.2' fill='%23FF6A32'/%3E%3Ccircle cx='17' cy='7' r='1.2' fill='%23FF6A32'/%3E%3Ccircle cx='8' cy='20' r='1.2' fill='%23FF6A32'/%3E%3Ccircle cx='16' cy='19' r='1.2' fill='%23FF6A32'/%3E%3C/svg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 :root{
@@ -18,7 +19,7 @@ header{padding:22px 4%;display:flex;justify-content:space-between;align-items:ce
 h1{font-family:'Archivo',sans-serif;font-size:clamp(19px,2.3vw,27px);margin:0;font-weight:800;letter-spacing:-.2px}
 header p{margin:5px 0 0;color:#C9CFC9;font-size:13.5px}
 .status{border:1px solid #3F8F74;background:#1F8A702b;color:#8FE0C4;padding:10px 16px;border-radius:7px;font-size:12.5px;font-weight:600;white-space:nowrap;letter-spacing:.3px}
-main{padding:26px 3.5%;display:grid;grid-template-columns:minmax(270px,.82fr) minmax(580px,2.35fr);gap:20px;max-width:1650px;margin:auto}
+main{padding:26px 3.5%;display:grid;grid-template-columns:minmax(380px,1.15fr) minmax(580px,2fr);gap:20px;max-width:1650px;margin:auto}
 .panel,.sub{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:21px;box-shadow:0 2px 10px #1b242008}
 h2{font-family:'Archivo',sans-serif;font-size:19px;margin:0 0 20px;font-weight:800;display:flex;align-items:center;gap:10px}
 h2 .ico,h3 .ico{color:var(--accent);font-size:21px}
@@ -78,26 +79,178 @@ table.joints-table th{text-align:left;color:var(--muted);font-weight:600;text-tr
 table.joints-table td{padding:8px 10px;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace}
 table.joints-table tr:last-child td{border-bottom:0}
 table.joints-table td.jname{font-family:'Work Sans',Arial,sans-serif;font-weight:600}
+table.joints-table tr.was-missing{background:var(--gold-tint)}
+table.joints-table tr.was-missing td.jname::after{content:" (recovered)";font-weight:600;color:#7A5A0A;font-size:10.5px}
+table.joints-table tr.high-error{background:#FCE4E4}
+table.joints-table tr.high-error td:last-child{color:#B3261E;font-weight:700}
+
+/* ---- Project Status tab ---- */
+.status-hero{background:var(--ink);color:#fff;border-radius:13px;padding:24px 26px;margin-bottom:18px}
+.status-hero h2{color:#fff;font-size:18px;margin:0 0 6px}
+.status-hero p{color:#C9CFC9;font-size:13px;margin:0 0 20px;max-width:70ch}
+.progress-row{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.progress-pct{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:700;color:var(--accent-tint,#FF6A32)}
+.progress-track{flex:1;height:10px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent,#FF6A32);border-radius:20px}
+.progress-caption{font-size:11.5px;color:#9FA69F;margin-top:6px}
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 28px;margin-top:18px}
+.status-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#E7EEE9}
+.status-badge{flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;letter-spacing:.03em}
+.status-badge.done{background:#1F8A702b;color:#8FE0C4;border:1px solid #3F8F74}
+.status-badge.future{background:#A8740E2b;color:#F0C972;border:1px solid #A8740E}
+.status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.status-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 2px 10px #1b242008}
+.status-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc-color,var(--accent))}
+.status-card .sci{width:34px;height:34px;border-radius:9px;background:var(--sc-tint,var(--accent-tint));color:var(--sc-color,var(--accent));display:grid;place-items:center;margin-bottom:12px}
+.status-card .scv{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:700;color:var(--ink);margin-bottom:4px;letter-spacing:-.3px}
+.status-card .scl{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.status-card .scd{font-size:11.5px;color:var(--muted);line-height:1.5}
+.status-section{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--ss-color,var(--accent));border-radius:0 11px 11px 0;padding:18px 22px;margin-bottom:16px;box-shadow:0 2px 10px #1b242008}
+.status-section h3{font-family:'Archivo',sans-serif;font-size:14.5px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+.status-section h3 .ssi{color:var(--ss-color,var(--accent))}
+.status-section ul{margin:0;padding-left:20px;font-size:13px;line-height:1.75}
+.status-section li{margin-bottom:4px}
+.status-section table{width:100%;border-collapse:collapse;border:1px solid var(--border);font-size:12.5px}
+.status-section th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:9px 12px;border:1px solid var(--border);background:var(--bg)}
+.status-section td{padding:10px 12px;border:1px solid var(--border);vertical-align:top}
+.compare-bar-row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.compare-bar-label{flex:0 0 150px;font-size:12px;font-weight:600;color:var(--ink)}
+.compare-bar-track{flex:1;height:22px;background:var(--bg);border-radius:6px;overflow:hidden;position:relative}
+.compare-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:700;color:#fff}
+@media(max-width:800px){.status-grid{grid-template-columns:1fr}.status-cards{grid-template-columns:1fr}}
 @media(max-width:1050px){main{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){header{align-items:flex-start;flex-direction:column}.lower{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}
 </style></head><body>
 <header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="6.2" x2="12" y2="14"/><line x1="12" y1="8.6" x2="6.5" y2="11"/><line x1="12" y1="8.6" x2="17.5" y2="6.2"/><line x1="12" y1="14" x2="7.5" y2="20"/><line x1="12" y1="14" x2="16" y2="19.2"/><circle cx="6.5" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="6.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="7.5" cy="20" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg></div><div><h1>Human Action Recognition</h1><p>Video-Based Action Classification with Joint Recovery</p></div></div><div class="status">● &nbsp; System Ready</div></header>
 <main>
-<section class="panel"><h2><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>Video Input</h2>
+<section class="panel" id="tab-bar-panel" style="grid-column:1 / -1"><h2><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>Input</h2>
+<div style="display:flex;gap:8px">
+<button type="button" id="tab-missing" class="pill" style="cursor:pointer;background:var(--ink);color:#fff;border-color:var(--ink)">Missing Joint Finding</button>
+<button type="button" id="tab-action" class="pill" style="cursor:pointer">Action Finding</button>
+<button type="button" id="tab-status" class="pill" style="cursor:pointer">Project Status</button>
+</div>
+</section>
+<section class="panel" id="input-panel">
+
+<div id="missing-joint-mode">
+<div style="display:flex;gap:6px;margin-bottom:14px">
+<button type="button" id="tab-video" class="pill" style="cursor:pointer;background:var(--accent-tint);color:var(--accent-dark);border-color:var(--accent)">via Video</button>
+<button type="button" id="tab-pkl" class="pill" style="cursor:pointer">via PKL File</button>
+</div>
+<div id="video-mode">
 <label class="drop" id="drop" for="file"><div class="upload"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></div><strong>Upload a Video</strong><p>Drag &amp; drop your video here or<br>click to browse</p><span class="pill">MP4 · AVI · MOV</span><div class="filename" id="filename">No video selected</div></label>
-<input id="file" type="file" accept="video/*"><button id="analyze"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:6px"><polygon points="7,5 20,12 7,19"/></svg>Analyze Video</button><p class="hint" id="status">Upload a short video to preview it here.</p></section>
-<section class="panel"><h2><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/></svg></span>Analysis Results</h2>
-<div class="metrics">
-<div class="metric purple"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><line x1="12" y1="6.8" x2="12" y2="13"/><line x1="12" y1="8.8" x2="7.5" y2="11"/><line x1="12" y1="8.8" x2="16.5" y2="6.8"/><line x1="12" y1="13" x2="8.5" y2="19"/><line x1="12" y1="13" x2="15" y2="18.3"/></svg></span>Predicted Action</div><div class="value" id="val-action">—</div></div>
-<div class="metric blue"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/></svg></span>Accuracy</div><div class="value" id="val-accuracy">—</div></div>
-<div class="metric green"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 12 12 21 4 12Z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>Confidence Score</div><div class="value" id="val-confidence">—</div></div>
-<div class="metric orange"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 7 14 7"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 17 10 17"/></svg></span>Joints Recovered</div><div class="value" id="val-recovered">—</div></div></div>
-<div class="lower"><div class="sub"><h3><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><polygon points="10,8 15,10.5 10,13" fill="currentColor" stroke="none"/><line x1="8" y1="20" x2="16" y2="20"/></svg></span>Video Preview</h3><div class="videoarea"><video id="preview" controls></video><div class="placeholder" id="placeholder"><div class="play"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg></div><b>Your video preview</b><small>Upload a video to display it here.</small></div></div></div>
-<div class="sub"><h3><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 12 12 21 4 12Z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>Confidence Analysis</h3><div class="row"><div class="track"><div class="fill" id="conf-fill" style="width:0%"></div></div><div class="percent" id="conf-percent">—</div></div><div style="height:24px"></div><h3><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 7 14 7"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 17 10 17"/></svg></span>Joint Recovery Details</h3><div class="recovery"><div class="check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"/></svg></div><div><b id="recovery-count">No analysis yet</b><p id="recovery-note">Upload a video and select Analyze Video.</p></div></div>
+<input id="file" type="file" accept="video/*"><button id="analyze"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:6px"><polygon points="7,5 20,12 7,19"/></svg>Analyze Video</button>
+</div>
+<div id="pkl-mode" style="display:none">
+<label class="drop" id="drop-truth-pkl" for="truth-pkl-file" style="min-height:140px;margin-bottom:12px"><div class="upload"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></div><strong>1. Ground-Truth PKL</strong><p>The clean, real version<br>(e.g. demo.pkl)</p><span class="pill">.PKL</span><div class="filename" id="truth-pkl-filename">No file selected</div></label>
+<label class="drop" id="drop-missing-pkl" for="missing-pkl-file" style="min-height:140px"><div class="upload"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></div><strong>2. Missing-Joints PKL</strong><p>Same clips, some joints hidden<br>(e.g. demo_missing.pkl)</p><span class="pill">.PKL</span><div class="filename" id="missing-pkl-filename">No file selected</div></label>
+<input id="truth-pkl-file" type="file" accept=".pkl"><input id="missing-pkl-file" type="file" accept=".pkl">
+<button id="analyze-pkl"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:6px"><polygon points="7,5 20,12 7,19"/></svg>Analyze PKL</button>
+</div>
+</div>
+
+<div id="action-mode" style="display:none">
+<label class="drop" id="drop-action" for="action-file"><div class="upload"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5 5 0 0 1 16.9 8.3 4.5 4.5 0 0 1 17.5 18H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></div><strong>Upload a Video</strong><p>Finds what action is being performed<br>(uses the same recovery pipeline underneath)</p><span class="pill">MP4 · AVI · MOV</span><div class="filename" id="action-filename">No video selected</div></label>
+<input id="action-file" type="file" accept="video/*"><button id="analyze-action"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:6px"><polygon points="7,5 20,12 7,19"/></svg>Find Action</button>
+</div>
+<p class="hint" id="status">Upload a short video to preview it here.</p></section>
+<section class="panel" id="analysis-results-panel"><h2><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/></svg></span>Analysis Results</h2>
+<div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="metric orange"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 7 14 7"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 17 10 17"/></svg></span>Joints Recovered</div><div class="value" id="val-recovered">—</div></div>
+<div class="metric purple"><div class="label"><span class="symbol"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><line x1="12" y1="6.8" x2="12" y2="13"/><line x1="12" y1="8.8" x2="7.5" y2="11"/><line x1="12" y1="8.8" x2="16.5" y2="6.8"/><line x1="12" y1="13" x2="8.5" y2="19"/><line x1="12" y1="13" x2="15" y2="18.3"/></svg></span>Distinct Joints Missing</div><div class="value" id="val-missing-count">—</div></div></div>
+<div class="lower"><div class="sub"><h3 style="justify-content:space-between"><span style="display:flex;align-items:center;gap:8px"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><polygon points="10,8 15,10.5 10,13" fill="currentColor" stroke="none"/><line x1="8" y1="20" x2="16" y2="20"/></svg></span>Video Preview</span><button type="button" id="fullscreen-video" class="icon-btn" title="View fullscreen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button></h3><div class="videoarea"><video id="preview" controls></video><div class="placeholder" id="placeholder"><div class="play"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg></div><b>Your video preview</b><small>Upload a video to display it here.</small></div></div></div>
+<div class="sub"><h3 style="justify-content:space-between"><span style="display:flex;align-items:center;gap:8px"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>Missing Joints Found</span><span style="display:flex;gap:6px"><button type="button" id="copy-missing" class="icon-btn" title="Copy all values"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button type="button" id="table-missing" class="icon-btn" title="View per-frame table"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg></button></span></h3><div class="joints-box"><pre id="missing-joints-list">Upload a video and select Analyze Video to see which joints MediaPipe could not detect, frame by frame.</pre></div><div style="height:24px"></div><h3><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 7 14 7"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 17 10 17"/></svg></span>Joint Recovery Details</h3><div class="recovery"><div class="check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"/></svg></div><div><b id="recovery-count">No analysis yet</b><p id="recovery-note">Upload a video and select Analyze Video.</p></div></div>
 <h3 style="margin-top:18px;justify-content:space-between"><span style="display:flex;align-items:center;gap:8px"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></span>Joint Coordinates (model input, post-recovery)</span><span style="display:flex;gap:6px"><button type="button" id="copy-joints" class="icon-btn" title="Copy all values"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button type="button" id="table-joints" class="icon-btn" title="View as table"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg></button></span></h3>
 <div class="joints-box"><pre id="joint-values">Upload a video and select Analyze Video to see the 25-joint (x,y,z) values the model actually receives, frame by frame.</pre></div>
 </div></div>
-</section></main><footer><strong>Human Action Recognition System</strong><span>Final Year Research Project</span></footer>
+</section>
+<section class="panel" id="action-results-panel" style="display:none"><h2><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/></svg></span>Action Finding Result</h2>
+<div class="metrics" id="action-metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="metric purple"><div class="label">Predicted Action</div><div class="value" id="action-val-action">—</div></div>
+<div class="metric green"><div class="label">Confidence</div><div class="value" id="action-val-confidence">—</div></div>
+<div class="metric blue"><div class="label">Model Accuracy (clean data)</div><div class="value" id="action-val-accuracy">—</div></div>
+</div>
+<p class="hint" id="action-placeholder" style="margin-top:16px">Upload a video and click "Find Action" to see the result here.</p>
+<p class="hint" style="margin-top:12px;color:var(--warn,#B36B00)">Note: real-camera-video accuracy is honestly lower than clean lab accuracy (see Project Status tab) -- treat this as a demonstration, not a guaranteed-correct answer.</p>
+</section>
+<section class="panel" id="pkl-results-panel" style="display:none;grid-column:1 / -1">
+<h2 style="justify-content:space-between"><span style="display:flex;align-items:center;gap:8px"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg></span>PKL Test Results -- Real Value vs. Found Value</span><button type="button" id="copy-pkl-results" class="icon-btn" title="Copy all rows"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></h2>
+<div class="metrics" id="pkl-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px">
+<div class="metric purple"><div class="label">Clips Tested</div><div class="value" id="pkl-m-clips">—</div></div>
+<div class="metric blue"><div class="label">Joint-Frames Checked</div><div class="value" id="pkl-m-total">—</div></div>
+<div class="metric orange"><div class="label">Distinct Joints Missing</div><div class="value" id="pkl-m-distinct">—</div></div>
+<div class="metric green"><div class="label">Good Fixes (error &le; 0.3)</div><div class="value" id="pkl-m-good">—</div></div>
+</div>
+<p class="hint" id="pkl-summary" style="margin-bottom:14px">Upload both PKL files on the left and click "Analyze PKL" to see the real-vs-found comparison here.</p>
+<div style="overflow:auto;max-height:480px">
+<table class="joints-table" style="width:100%">
+<thead><tr><th>Clip</th><th>Frame</th><th>Joint</th><th>Real (x,y,z)</th><th>Found (x,y,z)</th><th>Error</th></tr></thead>
+<tbody id="pkl-results-tbody"></tbody>
+</table>
+</div>
+</section>
+<section class="panel" id="status-panel" style="display:none;grid-column:1 / -1">
+<div class="status-hero">
+<h2>Lightweight Joint-Recovery for Human Action Recognition</h2>
+<p>Compute-selective missing-joint recovery, built and tested on real NTU RGB+D 60 data, on a personal laptop -- not a GPU research cluster.</p>
+<div class="progress-row"><span class="progress-pct">85%</span><div class="progress-track"><div class="progress-fill" style="width:85%"></div></div></div>
+<p class="progress-caption">Core research scope complete &middot; 2 items remain, listed below as Future</p>
+<div class="status-grid">
+<div class="status-item"><span class="status-badge done">DONE</span>Got real video data (56,578 clips) and split it fairly for testing</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Trained the action-guessing model (correct 76.3% of the time on new videos)</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Built the system that finds missing body points, works live on any video</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Built 3 ways to fix missing points, depending on how long they're missing</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Found a real bug (wrong fix for walking-type movement) -- fixed it, proved it</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Proved the fixed positions are actually close to the real ones</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Built the website: upload a video, or test directly with data files</div>
+<div class="status-item"><span class="status-badge done">DONE</span>Tested on 1,176 real camera videos, honestly reported where it struggles</div>
+<div class="status-item"><span class="status-badge future">FUTURE</span>Make hand-fixing smarter by using the guessed action</div>
+<div class="status-item"><span class="status-badge future">FUTURE</span>Measure exactly how much computer power this method saves</div>
+</div>
+</div>
+
+<div class="status-cards">
+<div class="status-card" style="--sc-color:var(--accent);--sc-tint:var(--accent-tint)"><div class="sci"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 12 12 21 4 12Z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div><div class="scv">76.3%</div><div class="scl">Clean Accuracy</div><div class="scd">Model's accuracy on held-out clips it never trained on</div></div>
+<div class="status-card" style="--sc-color:var(--good);--sc-tint:var(--good-tint)"><div class="sci"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><polyline points="18 3 18 7 14 7"/><path d="M20 12a8 8 0 0 1-14 5.3"/><polyline points="6 21 6 17 10 17"/></svg></div><div class="scv">60.3% &rarr; 74.7%</div><div class="scl">Recovery Benefit</div><div class="scd">Accuracy with joints missing, before vs. after this project's fix</div></div>
+<div class="status-card" style="--sc-color:var(--warn);--sc-tint:var(--warn-tint)"><div class="sci"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/></svg></div><div class="scv">~80%</div><div class="scl">Position Accuracy</div><div class="scd">Share of guessed joint positions landing close to the real one</div></div>
+</div>
+
+<div class="status-section" style="--ss-color:var(--accent)">
+<h3><span class="ssi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>Why accuracy is lower than STSc-GCN -- and why that's the point</h3>
+<div class="compare-bar-row"><span class="compare-bar-label">STSc-GCN (2 GPUs, 20h)</span><div class="compare-bar-track"><div class="compare-bar-fill" style="width:93.1%;background:var(--muted)">93.1%</div></div></div>
+<div class="compare-bar-row"><span class="compare-bar-label">This project, clean</span><div class="compare-bar-track"><div class="compare-bar-fill" style="width:76.3%;background:var(--accent)">76.3%</div></div></div>
+<div class="compare-bar-row"><span class="compare-bar-label">This project, w/ fix</span><div class="compare-bar-track"><div class="compare-bar-fill" style="width:74.7%;background:var(--good)">74.7%</div></div></div>
+<ul style="margin-top:14px">
+<li>STSc-GCN (the published comparison paper) reports 93.1% clean accuracy -- but it's trained for ~20 hours on 2 high-end GPUs, with a heavy, always-on compensation module running on every single frame regardless of how much is actually missing.</li>
+<li>This project was built and trained entirely on a personal laptop (plus free Colab GPU time for the base model). Lower raw accuracy is the expected, honest trade-off of a genuinely lightweight method, not a flaw being hidden.</li>
+<li>The actual research claim is efficiency, not raw accuracy: pick the cheap fix when it's enough, only pay for the expensive fix when the gap actually needs it -- proving the exact savings number is the one research item still open (see Future list above).</li>
+</ul>
+</div>
+
+<div class="status-section" style="--ss-color:var(--warn)">
+<h3><span class="ssi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>Known limitation outside this project's scope: 2D video vs. the 3D-trained model</h3>
+<ul>
+<li>The model was trained on NTU60's real Kinect-camera data -- every joint has a real, measured left-right, up-down, AND near-far (depth) position.</li>
+<li>An uploaded phone/webcam video is 2D -- MediaPipe can only <em>estimate</em> depth roughly, it can't measure it directly. This is the main reason real-camera accuracy (35.8%) is well below the clean lab number (76.3%).</li>
+<li>Tested swapping in a different pose-tracking tool (AlphaPose) to see if it helped -- found and fixed a real bug there too (hands/feet never detected at all with the basic model), but confirmed AlphaPose has the exact same depth problem: it only gives 2D coordinates, for any joint.</li>
+<li><strong>Real solution, not attempted yet:</strong> a separate depth-estimation model would be needed to turn 2D video into real 3D position estimates before this project's own pipeline runs. This is a genuinely new, separate piece of work -- outside this project's own research scope, and not something to build in the time remaining.</li>
+</ul>
+</div>
+
+<div class="status-section" style="--ss-color:var(--good)">
+<h3><span class="ssi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg></span>This project's 3 fixing methods vs. STSc-GCN's 3 clues</h3>
+<table>
+<thead><tr><th>Your Method (3 cases)</th><th>Closest STSc-GCN Clue</th><th>Key Difference</th></tr></thead>
+<tbody>
+<tr style="background:var(--good-tint)"><td class="metric-name" style="color:var(--good)">Short gap &rarr; straight line</td><td>General pattern (basic motion assumption)</td><td>Theirs is learned from data; yours is simple math, no learning</td></tr>
+<tr style="background:var(--accent-tint)"><td class="metric-name" style="color:var(--accent-dark)">Long gap, same direction &rarr; mirror</td><td>Body shape (fixed left-right symmetry)</td><td>Same idea (body symmetry), but theirs combines it with 2 more learned clues too</td></tr>
+<tr style="background:var(--warn-tint)"><td class="metric-name" style="color:var(--warn)">Long gap, different direction &rarr; own-trend + other side's movement</td><td>Specific pattern (action-aware adjustment)</td><td>Theirs actually knows WHICH action it is (learned); yours works it out purely from motion direction, no action-knowledge needed</td></tr>
+</tbody>
+</table>
+<p style="font-size:12.5px;color:var(--muted);margin-top:10px">Simple summary: your 3 methods are the simple, rule-based versions of ideas STSc-GCN implements as learned, trained versions. Same basic ideas, but theirs needs training + knowing the action; yours needs neither -- that's the lightweight trade-off.</p>
+</div>
+</section>
+</main><footer><strong>Human Action Recognition System</strong><span>Final Year Research Project</span></footer>
 <div class="modal-overlay" id="joints-modal"><div class="modal-box">
 <div class="modal-head"><h3>25 Joint Coordinates</h3><button type="button" id="close-modal" class="icon-btn" title="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button></div>
 <div class="modal-nav"><button type="button" id="frame-prev" class="icon-btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg></button><span id="frame-label">Frame 0 / 29</span><button type="button" id="frame-next" class="icon-btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button></div>
@@ -105,6 +258,101 @@ table.joints-table td.jname{font-family:'Work Sans',Arial,sans-serif;font-weight
 </div></div>
 <script>
 const input=document.getElementById('file'),drop=document.getElementById('drop'),video=document.getElementById('preview');let url=null;
+document.getElementById('fullscreen-video').addEventListener('click',()=>{
+  if(video.requestFullscreen)video.requestFullscreen();
+  else if(video.webkitRequestFullscreen)video.webkitRequestFullscreen();
+});
+
+// Top-level tabs: Missing Joint Finding / Action Finding / Project Status
+const tabMissing=document.getElementById('tab-missing'),tabAction=document.getElementById('tab-action'),tabStatus=document.getElementById('tab-status');
+const missingJointMode=document.getElementById('missing-joint-mode'),actionMode=document.getElementById('action-mode');
+let lastPklRows=null;
+
+function setActiveTab(active){
+  const on={background:'var(--ink)',color:'#fff',borderColor:'var(--ink)'};
+  const off={background:'',color:'',borderColor:''};
+  Object.assign(tabMissing.style, active==='missing'?on:off);
+  Object.assign(tabAction.style, active==='action'?on:off);
+  Object.assign(tabStatus.style, active==='status'?on:off);
+  missingJointMode.style.display=active==='missing'?'block':'none';
+  actionMode.style.display=active==='action'?'block':'none';
+  document.getElementById('input-panel').style.display=active==='status'?'none':'block';
+  document.getElementById('status-panel').style.display=active==='status'?'block':'none';
+  document.getElementById('action-results-panel').style.display=active==='action'?'block':'none';
+  document.getElementById('analysis-results-panel').style.display=(active==='missing'&&missingSubTab==='video')?'block':'none';
+  document.getElementById('pkl-results-panel').style.display=(active==='missing'&&missingSubTab==='pkl')?'block':'none';
+}
+tabMissing.addEventListener('click',()=>setActiveTab('missing'));
+tabAction.addEventListener('click',()=>setActiveTab('action'));
+tabStatus.addEventListener('click',()=>setActiveTab('status'));
+
+// Second-level tabs inside "Missing Joint Finding": via Video / via PKL File
+const tabVideo=document.getElementById('tab-video'),tabPkl=document.getElementById('tab-pkl');
+const videoMode=document.getElementById('video-mode'),pklMode=document.getElementById('pkl-mode');
+let missingSubTab='video';
+function setMissingSubTab(sub){
+  missingSubTab=sub;
+  const on={background:'var(--accent-tint)',color:'var(--accent-dark)',borderColor:'var(--accent)'};
+  const off={background:'',color:'',borderColor:''};
+  Object.assign(tabVideo.style, sub==='video'?on:off);
+  Object.assign(tabPkl.style, sub==='pkl'?on:off);
+  videoMode.style.display=sub==='video'?'block':'none';
+  pklMode.style.display=sub==='pkl'?'block':'none';
+  document.getElementById('analysis-results-panel').style.display=sub==='video'?'block':'none';
+  document.getElementById('pkl-results-panel').style.display=sub==='pkl'?'block':'none';
+}
+tabVideo.addEventListener('click',()=>setMissingSubTab('video'));
+tabPkl.addEventListener('click',()=>setMissingSubTab('pkl'));
+
+const truthPklInput=document.getElementById('truth-pkl-file'),missingPklInput=document.getElementById('missing-pkl-file');
+truthPklInput.addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  document.getElementById('truth-pkl-filename').textContent=f.name;
+});
+missingPklInput.addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  document.getElementById('missing-pkl-filename').textContent=f.name;
+});
+
+document.getElementById('analyze-pkl').addEventListener('click',async()=>{
+  const statusEl=document.getElementById('status');
+  if(!truthPklInput.files.length||!missingPklInput.files.length){statusEl.textContent='Please upload both pkl files.';return}
+  statusEl.textContent='Analyzing pkl files...';
+  const btn=document.getElementById('analyze-pkl');
+  btn.disabled=true;
+  try{
+    const form=new FormData();
+    form.append('truth_pkl',truthPklInput.files[0]);
+    form.append('missing_pkl',missingPklInput.files[0]);
+    const res=await fetch('/analyze_pkl',{method:'POST',body:form});
+    if(!res.ok){throw new Error((await res.json()).error||'Analysis failed')}
+    const data=await res.json();
+    const rows=data.rows||[];
+    lastPklRows=rows;
+    document.getElementById('pkl-results-panel').style.display='block';
+    document.getElementById('pkl-summary').textContent=
+      rows.length+' hidden joint-frames checked, across '+data.num_clips+' clip(s). Rows in red had a notably larger (worse) error.';
+    const HIGH_ERROR=0.3;
+    const distinctJoints=new Set(rows.map(r=>r.joint)).size;
+    const goodCount=rows.filter(r=>r.error<=HIGH_ERROR).length;
+    const goodPct=rows.length?(goodCount/rows.length*100).toFixed(1):'0.0';
+    document.getElementById('pkl-m-clips').textContent=data.num_clips;
+    document.getElementById('pkl-m-total').textContent=rows.length;
+    document.getElementById('pkl-m-distinct').textContent=distinctJoints;
+    document.getElementById('pkl-m-good').textContent=goodPct+'%';
+    document.getElementById('pkl-results-tbody').innerHTML=rows.map(r=>
+      '<tr'+(r.error>HIGH_ERROR?' class="high-error"':'')+'><td>'+r.clip+'</td><td>'+r.frame+'</td><td class="jname">'+r.joint+'</td>'+
+      '<td>('+r.real.join(',')+')</td><td>('+r.found.join(',')+')</td><td>'+r.error+'</td></tr>'
+    ).join('');
+    statusEl.textContent='PKL analysis complete.';
+  }catch(err){
+    statusEl.textContent='Error: '+err.message;
+  }finally{
+    btn.disabled=false;
+  }
+});
 function load(f){if(!f)return;if(!f.type.startsWith('video/')){document.getElementById('status').textContent='Please select a video file.';return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);video.src=url;video.style.display='block';document.getElementById('placeholder').style.display='none';document.getElementById('filename').textContent=f.name;document.getElementById('status').textContent='Video loaded successfully.'}
 input.addEventListener('change',e=>load(e.target.files[0]));['dragover','dragenter'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.style.background='#FCE6D8'}));['dragleave','drop'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.style.background='#FFF1E8'}));drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 document.getElementById('analyze').addEventListener('click',async()=>{
@@ -119,19 +367,21 @@ document.getElementById('analyze').addEventListener('click',async()=>{
     const res=await fetch('/analyze',{method:'POST',body:form});
     if(!res.ok){throw new Error((await res.json()).error||'Analysis failed')}
     const data=await res.json();
-    document.getElementById('val-action').textContent=data.action;
-    document.getElementById('val-accuracy').textContent=(data.accuracy*100).toFixed(1)+'%';
-    document.getElementById('val-confidence').textContent=(data.confidence*100).toFixed(1)+'%';
     document.getElementById('val-recovered').textContent=data.joints_recovered;
-    document.getElementById('conf-fill').style.width=(data.confidence*100).toFixed(1)+'%';
-    document.getElementById('conf-percent').textContent=(data.confidence*100).toFixed(1)+'%';
     document.getElementById('recovery-count').textContent=data.joints_recovered+' joint-frames recovered';
     document.getElementById('recovery-note').textContent='Missing or low-confidence joints (from real pose-detection gaps) were recovered by the system.';
+    if(data.missing_joints){
+      document.getElementById('val-missing-count').textContent=data.missing_joints.length;
+      document.getElementById('missing-joints-list').textContent=data.missing_joints.length
+        ? data.missing_joints.map(j=>j.joint+': missing in '+j.frames_missing+' / '+j.total_frames+' frames').join('\n')
+        : 'No missing joints detected in the window the model used -- every joint was tracked confidently.';
+    }
     if(data.skeleton_video_url){video.pause();video.removeAttribute('src');video.load();video.src=data.skeleton_video_url+'?t='+Date.now();video.muted=true;video.style.display='block';document.getElementById('placeholder').style.display='none';video.load();video.play().catch(()=>{})}
     if(data.sample_joints){
       const lines=data.sample_joints.map((frame,i)=>'Frame '+i+': '+frame.map(j=>'['+j.map(v=>v.toFixed(2)).join(',')+']').join(' ')).join('\n');
       document.getElementById('joint-values').textContent=lines;
       allJoints=data.sample_joints;
+      allMask=data.missing_mask||null;
       frameIdx=0;
     }
     statusEl.textContent=data.model_is_trained?'Analysis complete.':'Analysis complete -- WARNING: model checkpoint not yet trained on real data, this prediction is not meaningful.';
@@ -142,18 +392,79 @@ document.getElementById('analyze').addEventListener('click',async()=>{
   }
 });
 
+const actionInput=document.getElementById('action-file');
+actionInput.addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  document.getElementById('action-filename').textContent=f.name;
+});
+
+document.getElementById('analyze-action').addEventListener('click',async()=>{
+  const statusEl=document.getElementById('status');
+  if(!actionInput.files.length){statusEl.textContent='Please upload a video first.';return}
+  statusEl.textContent='Finding action... (pose detection + recovery + model inference)';
+  const btn=document.getElementById('analyze-action');
+  btn.disabled=true;
+  try{
+    const form=new FormData();
+    form.append('video',actionInput.files[0]);
+    const res=await fetch('/analyze',{method:'POST',body:form});
+    if(!res.ok){throw new Error((await res.json()).error||'Analysis failed')}
+    const data=await res.json();
+    document.getElementById('action-val-action').textContent=data.action;
+    document.getElementById('action-val-confidence').textContent=(data.confidence*100).toFixed(1)+'%';
+    document.getElementById('action-val-accuracy').textContent=(data.accuracy*100).toFixed(1)+'%';
+    document.getElementById('action-placeholder').style.display='none';
+    statusEl.textContent=data.model_is_trained?'Action found.':'WARNING: model checkpoint not yet trained on real data, this prediction is not meaningful.';
+  }catch(err){
+    statusEl.textContent='Error: '+err.message;
+  }finally{
+    btn.disabled=false;
+  }
+});
+
 const JOINT_NAMES=['SpineBase','SpineMid','Neck','Head','LShoulder','LElbow','LWrist','LHand','RShoulder','RElbow','RWrist','RHand','LHip','LKnee','LAnkle','LFoot','RHip','RKnee','RAnkle','RFoot','SpineShoulder','LHandTip','LThumb','RHandTip','RThumb'];
-let allJoints=null,frameIdx=0;
+let allJoints=null,allMask=null,frameIdx=0;
 const modal=document.getElementById('joints-modal');
 
 function renderFrameTable(){
   if(!allJoints)return;
   document.getElementById('frame-label').textContent='Frame '+frameIdx+' / '+(allJoints.length-1);
   const tbody=document.getElementById('joints-tbody');
-  tbody.innerHTML=allJoints[frameIdx].map((j,i)=>
-    '<tr><td>'+i+'</td><td class="jname">'+JOINT_NAMES[i]+'</td><td>'+j[0].toFixed(3)+'</td><td>'+j[1].toFixed(3)+'</td><td>'+j[2].toFixed(3)+'</td></tr>'
-  ).join('');
+  const frameMask=allMask?allMask[frameIdx]:null;
+  tbody.innerHTML=allJoints[frameIdx].map((j,i)=>{
+    const wasMissing=frameMask&&frameMask[i];
+    return '<tr'+(wasMissing?' class="was-missing"':'')+'><td>'+i+'</td><td class="jname">'+JOINT_NAMES[i]+'</td><td>'+j[0].toFixed(3)+'</td><td>'+j[1].toFixed(3)+'</td><td>'+j[2].toFixed(3)+'</td></tr>';
+  }).join('');
 }
+
+document.getElementById('copy-missing').addEventListener('click',()=>{
+  const text=document.getElementById('missing-joints-list').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copy-missing');
+    const prev=btn.title;btn.title='Copied!';
+    setTimeout(()=>{btn.title=prev},1500);
+  });
+});
+
+document.getElementById('copy-pkl-results').addEventListener('click',()=>{
+  if(!lastPklRows){return}
+  const text=lastPklRows.map(r=>
+    r.clip+'\tframe '+r.frame+'\t'+r.joint+'\treal=('+r.real.join(',')+')\tfound=('+r.found.join(',')+')\terror='+r.error
+  ).join('\n');
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copy-pkl-results');
+    const prev=btn.title;btn.title='Copied!';
+    setTimeout(()=>{btn.title=prev},1500);
+  });
+});
+
+document.getElementById('table-missing').addEventListener('click',()=>{
+  if(!allJoints){document.getElementById('status').textContent='Analyze a video first to see the per-frame table.';return}
+  frameIdx=0;
+  renderFrameTable();
+  modal.classList.add('open');
+});
 
 document.getElementById('copy-joints').addEventListener('click',()=>{
   const text=document.getElementById('joint-values').textContent;

@@ -36,3 +36,12 @@ LIMBS = {
 }
 
 JOINT_TO_LIMB = {j: name for name, joints in LIMBS.items() for j in joints}
+
+# Index-order joint names, matching the docstring above and
+# dashboard/index.html's own JOINT_NAMES list (kept in sync by hand --
+# this is the single source of truth for the Python side).
+JOINT_NAMES = [
+    'SpineBase', 'SpineMid', 'Neck', 'Head', 'LShoulder', 'LElbow', 'LWrist', 'LHand',
+    'RShoulder', 'RElbow', 'RWrist', 'RHand', 'LHip', 'LKnee', 'LAnkle', 'LFoot',
+    'RHip', 'RKnee', 'RAnkle', 'RFoot', 'SpineShoulder', 'LHandTip', 'LThumb', 'RHandTip', 'RThumb',
+]

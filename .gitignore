@@ -6,6 +6,10 @@ data/**/*.7z
 data/**/*.zip
 data/ntu60/*.pkl
 data/ntu60/raw_skeletons/
+data/demo/
+
+# Batch job logs
+*.log
 
 # Model checkpoints / logs
 checkpoints/
